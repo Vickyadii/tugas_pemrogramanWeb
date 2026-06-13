@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Pertemuan 14 - CRUD System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <h2 class="text-center mb-4 text-primary fw-bold">Sistem Manajemen Data Barang</h2>
+        <p class="text-center text-muted mb-5">Tugas Pertemuan 14 - CRUD dengan UI Form & Datatable</p>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <h5 class="card-title mb-3 text-secondary" id="formTitle">Tambah Barang Baru</h5>
+                    <form id="crudForm">
+                        <input type="hidden" id="itemIndex">
+                        
+                        <div class="mb-3">
+                            <label for="kodeBarang" class="form-label">Kode Barang</label>
+                            <input type="text" class="form-control" id="kodeBarang" placeholder="Contoh: BRG-01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="namaBarang" class="form-label">Nama Barang</label>
+                            <input type="text" class="form-control" id="namaBarang" placeholder="Contoh: Laptop" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stokBarang" class="form-label">Stok</label>
+                            <input type="number" class="form-control" id="stokBarang" min="0" placeholder="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="hargaBarang" class="form-label">Harga (Rp)</label>
+                            <input type="number" class="form-control" id="hargaBarang" min="0" placeholder="0" required>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" id="btnSubmit">
+                                <i class="bi bi-plus-circle me-2"></i>Simpan Data
+                            </button>
+                            <button type="button" class="btn btn-secondary d-none" id="btnCancel" onclick="resetForm()">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card p-4">
+                    <h5 class="card-title mb-3 text-secondary">Daftar Stok Barang</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Kode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Stok</th>
+                                    <th>Harga</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTable">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="text-center my-4 text-muted d-none">
+                        <i class="bi bi-box-seam display-4"></i>
+                        <p class="mt-2">Belum ada data barang. Silakan tambahkan melalui form.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mengambil elemen-elemen DOM yang dibutuhkan
+        const crudForm = document.getElementById('crudForm');
+        const dataTable = document.getElementById('dataTable');
+        const emptyState = document.getElementById('emptyState');
+        const formTitle = document.getElementById('formTitle');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnCancel = document.getElementById('btnCancel');
+        
+        // Input fields
+        const itemIndexInput = document.getElementById('itemIndex');
+        const kodeBarangInput = document.getElementById('kodeBarang');
+        const namaBarangInput = document.getElementById('namaBarang');
+        const stokBarangInput = document.getElementById('stokBarang');
+        const hargaBarangInput = document.getElementById('hargaBarang');
+
+        // Mengambil data dari LocalStorage, jika kosong inisialisasi dengan array kosong
+        let barangList = JSON.parse(localStorage.getItem('barangData')) || [];
+
+        // 1. FUNGSI READ (Menampilkan Data ke Tabel)
+        function renderTable() {
+            dataTable.innerHTML = '';
+            
+            if (barangList.length === 0) {
+                emptyState.classList.remove('d-none');
+            } else {
+                emptyState.classList.add('d-none');
+                
+                barangList.forEach((barang, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td><strong>${barang.kode}</strong></td>
+                        <td>${barang.nama}</td>
+                        <td><span class="badge bg-info text-dark">${barang.stok} pcs</span></td>
+                        <td>Rp ${parseInt(barang.harga).toLocaleString('id-ID')}</td>
+                        <td class="text-center">
+                            <button class="btn btn-warning btn-sm me-1" onclick="editData(${index})">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteData(${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    dataTable.appendChild(row);
+                });
+            }
+            // Simpan setiap perubahan ke LocalStorage agar tidak hilang saat di-refresh
+            localStorage.setItem('barangData', JSON.stringify(barangList));
+        }
+
+        // 2. FUNGSI CREATE & UPDATE (Proses Simpan Form)
+        crudForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Mencegah reload halaman saat submit
+
+            const index = itemIndexInput.value;
+            const newData = {
+                kode: kodeBarangInput.value,
+                nama: namaBarangInput.value,
+                stok: stokBarangInput.value,
+                harga: hargaBarangInput.value
+            };
+
+            if (index === '') {
+                // Mode CREATE: Tambah data baru ke array
+                barangList.push(newData);
+            } else {
+                // Mode UPDATE: Ubah data yang sudah ada berdasarkan index
+                barangList[index] = newData;
+            }
+
+            renderTable();
+            resetForm();
+        });
+
+        // 3. FUNGSI EDIT (Mengisi form dengan data lama sebelum diubah)
+        function editData(index) {
+            formTitle.innerText = "Ubah Data Barang";
+            btnSubmit.innerHTML = '<i class="bi bi-check-circle me-2"></i>Update Data';
+            btnCancel.classList.remove('d-none');
+
+            // Isi nilai input form dengan data dari array
+            itemIndexInput.value = index;
+            kodeBarangInput.value = barangList[index].kode;
+            namaBarangInput.value = barangList[index].nama;
+            stokBarangInput.value = barangList[index].stok;
+            hargaBarangInput.value = barangList[index].harga;
+        }
+
+        // 4. FUNGSI DELETE (Menghapus Data)
+        function deleteData(index) {
+            if (confirm(`Apakah Anda yakin ingin menghapus "${barangList[index].nama}"?`)) {
+                barangList.splice(index, 1); // Hapus 1 item dari array berdasarkan index
+                renderTable();
+                resetForm();
+            }
+        }
+
+        // 5. FUNGSI RESET FORM (Mengembalikan form ke kondisi awal)
+        function resetForm() {
+            crudForm.reset();
+            itemIndexInput.value = '';
+            formTitle.innerText = "Tambah Barang Baru";
+            btnSubmit.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Simpan Data';
+            btnCancel.classList.add('d-none');
+        }
+
+        // Jalankan fungsi tampilkan tabel pertama kali saat halaman dimuat
+        renderTable();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
