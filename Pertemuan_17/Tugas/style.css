@@ -1,0 +1,163 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0d0e15;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #fff;
+  overflow: hidden;
+}
+
+.game-container {
+  text-align: center;
+  position: relative;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  width: 360px;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px #00ffcc;
+}
+
+/* Arena Jalan Raya dengan Efek Aspal */
+#highway {
+  position: relative;
+  width: 360px;
+  height: 550px;
+  background: linear-gradient(to bottom, #1a1c23, #15161c);
+  border-left: 6px double #00ffcc;
+  border-right: 6px double #00ffcc;
+  box-shadow: 0 0 30px rgba(0, 255, 204, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* Garis Putus-putus Jalan yang Bergerak Semu (Parallax Efek) */
+.lane-line {
+  position: absolute;
+  top: -100px;
+  width: 4px;
+  height: 40px;
+  background-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+}
+.line-1 { left: 120px; }
+.line-2 { left: 240px; }
+
+/* Desain Mobil Pemain (Sport Car Neon) */
+.player-car {
+  position: absolute;
+  bottom: 30px;
+  width: 40px;
+  height: 70px;
+  background: linear-gradient(to bottom, #ff0055, #990033);
+  border-radius: 8px 8px 12px 12px;
+  box-shadow: 0 0 15px #ff0055, inset 0 2px 5px rgba(255,255,255,0.5);
+  transition: left 0.1s ease-out;
+}
+/* Lampu Depan Pemain */
+.player-car::before, .player-car::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 6px;
+  height: 6px;
+  background: #00ffff;
+  box-shadow: 0 -10px 15px #00ffff;
+  border-radius: 50%;
+}
+.player-car::before { left: 5px; }
+.player-car::after { right: 5px; }
+
+/* --- STYLE UNTUK INHERITANCE MOBIL MUSUH --- */
+/* Base Car Structure */
+.enemy-car {
+  position: absolute;
+  border-radius: 6px 6px 10px 10px;
+}
+
+/* Anak 1: Sedan Kuning */
+.sedan-yellow {
+  width: 38px;
+  height: 65px;
+  background: linear-gradient(to bottom, #ffcc00, #b38f00);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 10px #ffcc00;
+}
+
+/* Anak 2: Truk Besar */
+.truck-heavy {
+  width: 46px;
+  height: 95px;
+  background: linear-gradient(to bottom, #333333, #555555);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.6), 0 0 8px rgba(255,255,255,0.2);
+  border-radius: 4px;
+}
+/* Lampu Rem Merah Truk */
+.truck-heavy::before, .truck-heavy::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 8px;
+  height: 4px;
+  background: #ff0000;
+  box-shadow: 0 2px 5px #ff0000;
+}
+.truck-heavy::before { left: 4px; }
+.truck-heavy::after { right: 4px; }
+
+
+/* UI Game Over */
+#game-over-screen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(13, 14, 21, 0.95);
+  padding: 30px 40px;
+  border-radius: 8px;
+  border: 2px solid #ff0055;
+  width: 260px;
+  box-shadow: 0 0 30px #ff0055;
+}
+
+#game-over-screen h1 {
+  margin: 0;
+  font-size: 36px;
+  color: #ff0055;
+  text-shadow: 0 0 10px #ff0055;
+}
+
+button {
+  background-color: #00ffcc;
+  color: #0d0e15;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 10px 25px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 15px;
+  box-shadow: 0 0 10px #00ffcc;
+  transition: 0.2s;
+}
+
+button:hover {
+  background-color: #ffffff;
+  box-shadow: 0 0 20px #ffffff;
+}
+
+.instruction {
+  margin-top: 15px;
+  color: #8a8d98;
+  font-size: 13px;
+}
+
+.hidden { display: none !important; }

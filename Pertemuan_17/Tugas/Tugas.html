@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyberpunk Highway Evader</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="game-container">
+    <div class="hud">
+      <div>Jarak: <span id="score">0</span> KM</div>
+      <div>Bensin: <span id="fuel">100</span>%</div>
+    </div>
+    
+    <!-- Area Jalan Raya -->
+    <div id="highway">
+      <div class="lane-line line-1"></div>
+      <div class="lane-line line-2"></div>
+      <!-- Mobil Pemain & Musuh Di-render Di Sini -->
+    </div>
+
+    <!-- Layar Game Over -->
+    <div id="game-over-screen" class="hidden">
+      <h1>CRASH!</h1>
+      <p id="final-status"></p>
+      <button id="btn-restart">Gas Lagi!</button>
+    </div>
+
+    <div class="instruction">Gunakan <b>◀ ▶ (Panah Kiri/Kanan)</b> untuk Menyalip Mobil!</div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
